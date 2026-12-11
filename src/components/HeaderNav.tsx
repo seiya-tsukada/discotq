@@ -2,7 +2,7 @@ import React from 'react';
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 import { Link } from '../router';
-import { PlayCircle, Coins, User, LogOut, ShoppingBag, Sparkles, Upload, Shield } from 'lucide-react';
+import { PlayCircle, Coins, User, LogOut, Sparkles, Upload, Shield } from 'lucide-react';
 
 export const HeaderNav: React.FC = () => {
   const { user, setIsPointStoreOpen, setIsAuthModalOpen, showNotification } = useApp();
@@ -94,16 +94,6 @@ export const HeaderNav: React.FC = () => {
               {user.unclaimedGuestPoints > 0 && <span className="flex h-2 w-2 rounded-full bg-blue-500"></span>}
             </button>
           )}
-
-          {/* Reward Store Shortcut */}
-          <button
-            onClick={() => setIsPointStoreOpen(true)}
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 text-xs text-slate-300 hover:text-white transition-colors cursor-pointer"
-            title="リワード交換所"
-          >
-            <ShoppingBag className="w-3.5 h-3.5 text-slate-400" />
-            <span>リワード</span>
-          </button>
 
           {/* User Account / Auth Toggle */}
           {user.isLoggedIn ? (

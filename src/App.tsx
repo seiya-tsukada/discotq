@@ -5,6 +5,8 @@ import { useLocation } from './router';
 import { HeaderNav } from './components/HeaderNav';
 import { VideoFeed } from './components/VideoFeed';
 import { PointStoreModal } from './components/PointStoreModal';
+import { RewardComingSoonModal } from './components/RewardComingSoonModal';
+import { REWARD_EXCHANGE_ENABLED } from './constants/rewards';
 import { AuthModal } from './components/AuthModal';
 import { CommentsModal } from './components/CommentsModal';
 import { ShareModal } from './components/ShareModal';
@@ -20,7 +22,7 @@ const FeedPage: React.FC = () => (
     <main className="pt-14">
       <VideoFeed />
     </main>
-    <PointStoreModal />
+    {REWARD_EXCHANGE_ENABLED ? <PointStoreModal /> : <RewardComingSoonModal />}
     <AuthModal />
     <CommentsModal />
     <ShareModal />

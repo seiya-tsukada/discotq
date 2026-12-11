@@ -3,6 +3,9 @@
 export const DEFAULT_WATCH_REWARD_POINTS = 10;
 export const DEFAULT_MIN_WATCH_SECONDS = 5;
 
+// ポイント交換所を公開するか。ギフトの提携・原資が決まるまでは false にし、交換所の代わりに「準備中」のポップアップを出す
+export const REWARD_EXCHANGE_ENABLED = false;
+
 export const CONFETTI_OPTIONS = {
   particleCount: 40,
   spread: 60,
