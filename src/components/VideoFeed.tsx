@@ -1,15 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import {
-  ChevronUp,
-  ChevronDown,
-  Gift,
-  AlertCircle,
-  ShieldCheck,
-  Wallet,
-  Loader2,
-  Upload,
-  RotateCw,
-} from 'lucide-react';
+import { ChevronUp, ChevronDown, AlertCircle, Loader2, Upload, RotateCw } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { Link } from '../router';
 import { VideoCard } from './VideoCard';
@@ -28,9 +18,6 @@ export const VideoFeed: React.FC = () => {
     feedError,
     loadMoreVideos,
     reloadFeed,
-    user,
-    setIsAuthModalOpen,
-    setIsPointStoreOpen,
   } = useApp();
 
   // 前後移動のルール（端でのループなど）は lib/feedNavigation.ts にまとめている
@@ -143,56 +130,6 @@ export const VideoFeed: React.FC = () => {
           </button>
         </div>
       )}
-
-      {/* Left Info Card (Desktop) */}
-      <div className="hidden xl:flex flex-col gap-3.5 absolute left-8 top-1/2 -translate-y-1/2 max-w-xs z-30">
-        <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 backdrop-blur-md shadow-lg text-left">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="p-1 rounded-md bg-blue-500/10 text-blue-400">
-              <ShieldCheck className="w-4 h-4" />
-            </span>
-            <span className="text-xs font-bold text-slate-200">視聴リワード</span>
-          </div>
-          <p className="text-xs text-slate-400 leading-relaxed mb-3">
-            右上の<strong className="text-slate-200 font-semibold">円形リング</strong>
-            が満ちると受取可能になります。タップしてリワードを獲得してください。
-          </p>
-
-          {!user.isLoggedIn ? (
-            <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
-              <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="text-slate-400">受取待ちリワード:</span>
-                <span className="font-bold text-slate-200">{user.unclaimedGuestPoints} pt</span>
-              </div>
-              <button
-                onClick={() => setIsAuthModalOpen(true)}
-                className="w-full py-1.5 px-3 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
-              >
-                <Wallet className="w-3.5 h-3.5" />
-                <span>ログインして受取る</span>
-              </button>
-            </div>
-          ) : (
-            <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
-              <div className="flex items-center justify-between text-xs mb-1">
-                <span className="text-slate-400">会員ステータス</span>
-                <span className="font-semibold text-blue-400">{user.level}会員</span>
-              </div>
-              <div className="flex items-center justify-between text-xs mb-2">
-                <span className="text-slate-400">ウォレット残高</span>
-                <span className="font-bold text-slate-100 text-sm">{user.points.toLocaleString()} pt</span>
-              </div>
-              <button
-                onClick={() => setIsPointStoreOpen(true)}
-                className="w-full py-1.5 px-3 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer border border-slate-700"
-              >
-                <Gift className="w-3.5 h-3.5 text-blue-400" />
-                <span>ギフト券に交換する</span>
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
     </div>
   );
 };
