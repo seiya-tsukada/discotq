@@ -12,6 +12,7 @@ import type {
   ExchangeResponse,
   ApiGift,
   FeedResponse,
+  FeedVideo,
   LikeResponse,
   MyEngagementResponse,
   MyRewardsResponse,
@@ -139,6 +140,8 @@ export const authApi = {
 export const videoApi = {
   feed: (cursor?: string | null, limit = 10) =>
     request<FeedResponse>('GET', '/videos/feed', { query: { cursor, limit } }),
+  // 承認済みの動画 1 件（共有リンク用）。承認済みでなければ 404
+  video: (videoId: string) => request<FeedVideo>('GET', `/videos/${encodeURIComponent(videoId)}`),
   uploadConfig: () => request<UploadConfig>('GET', '/uploads/config'),
   createIntent: (body: UploadIntentRequest) => request<UploadIntentResponse>('POST', '/uploads/intent', { body }),
   complete: (videoId: string) => request<MyVideo>('POST', `/uploads/${videoId}/complete`),

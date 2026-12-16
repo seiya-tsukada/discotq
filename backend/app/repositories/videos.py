@@ -134,12 +134,8 @@ def count_recent_uploads(
 # ---------------------------------------------------------------- feed
 
 
-def list_feed(
-    conn: Conn, *, limit: int, after: tuple[datetime, UUID] | None
-) -> list[VideoRow]:
-    """承認済み動画を新しい順に返す。ユーザー投稿は投稿者の表示名も付ける。"""
-    return conn.execute(
-        """
+# フィードの 1 件分の列（動画 + 投稿者の表示名 + いいね数・コメント数）。list_feed と get_feed_video で共有する
+_FEED_SELECT = """
         select v.*,
                case when v.source = 'user' then u.display_name end as uploader_name,
                (select count(*) from discotq.video_likes l where l.video_id = v.id) as like_count,
@@ -148,6 +144,16 @@ def list_feed(
         from discotq.videos v
         left join discotq.users u on u.id = v.uploader_user_id
         where v.status = 'approved'
+"""
+
+
+def list_feed(
+    conn: Conn, *, limit: int, after: tuple[datetime, UUID] | None
+) -> list[VideoRow]:
+    """承認済み動画を新しい順に返す。ユーザー投稿は投稿者の表示名も付ける。"""
+    return conn.execute(
+        _FEED_SELECT
+        + """
           and (%(after_at)s::timestamptz is null or (v.approved_at, v.id) < (%(after_at)s, %(after_id)s))
         order by v.approved_at desc, v.id desc
         limit %(limit)s
@@ -158,6 +164,11 @@ def list_feed(
             "limit": limit,
         },
     ).fetchall()
+
+
+def get_feed_video(conn: Conn, video_id: UUID) -> VideoRow | None:
+    """承認済みの動画 1 件をフィードと同じ列で返す（共有リンク用）。承認済みでなければ None。"""
+    return conn.execute(_FEED_SELECT + " and v.id = %(id)s", {"id": video_id}).fetchone()
 
 
 # ---------------------------------------------------------------- my videos

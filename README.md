@@ -4,13 +4,13 @@
 
 ## 画面
 
-| パス              | 内容                                                                  |
-| ----------------- | --------------------------------------------------------------------- |
-| `/`               | 視聴フィード（承認済み動画を `/api/videos/feed` から取得）            |
-| `/user`           | 動画投稿（D&D・進捗・サムネ自動生成）、自分の投稿と審査ステータス     |
-| `/admin`          | 運営管理（審査キュー・プレビュー・承認/却下・非公開化・運営動画投稿） |
-| `/verify-email`   | メールアドレス確認（メール内リンクの遷移先）                          |
-| `/reset-password` | パスワード再設定（メール内リンクの遷移先）                            |
+| パス              | 内容                                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| `/`               | 視聴フィード（承認済み動画を `/api/videos/feed` から取得。`?v=<id>` でその動画から再生） |
+| `/user`           | 動画投稿（D&D・進捗・サムネ自動生成）、自分の投稿と審査ステータス                        |
+| `/admin`          | 運営管理（審査キュー・プレビュー・承認/却下・非公開化・運営動画投稿）                    |
+| `/verify-email`   | メールアドレス確認（メール内リンクの遷移先）                                             |
+| `/reset-password` | パスワード再設定（メール内リンクの遷移先）                                               |
 
 ## 構成
 
@@ -22,9 +22,9 @@ backend/app/
 ├── db.py                    # Supabase Postgres 接続（psycopg、transaction pooler）
 ├── auth.py                  # セッション Cookie / X-Anonymous-Id / 管理者判定 / CSRF
 ├── storage/                 # ストレージ抽象（base.py）と R2 実装（r2.py）
-├── services/videos.py       # アップロード・審査の業務ロジック
+├── services/                # 業務ロジック（videos: アップロード・審査 / feed: フィード戦略 / rewards: 視聴リワード）
 ├── repositories/            # SQL
-├── routers/                 # health / public / uploads / me / admin / auth
+├── routers/                 # health / public / uploads / me / admin / auth / engagement / comments / rewards
 └── schemas/                 # Pydantic モデル
 backend/tests/               # pytest（実 Postgres + moto）
 scripts/                     # create_admin.py / setup_r2_cors.py
@@ -254,8 +254,10 @@ ffmpeg -i input.mp4 -c copy -movflags +faststart output.mp4
 ## 既知の制約・今後の課題
 
 - 動画の尺はクライアントの申告値で判定しています（サーバーでのデコードは行わない）。Cloudflare Stream へ移行すると、サーバー側で尺の検証やトランスコードができます。`backend/app/storage/base.py` の `VideoStorage` を実装して `deps.get_storage` を差し替えれば移行できます
-- いいね・コメント・視聴ポイントは端末内（localStorage）のみで保持しています。広告関連のテーブル（campaigns / view_sessions / point_ledger）は `init.sql` に構想を TODO として残しています
-- 個別動画へのディープリンク（共有 URL）には未対応です
+- いいね・保存・コメント・視聴ポイントはサーバー（DB）に保存しています。いいね・保存は未ログインでも匿名 ID 単位で保持し、コメントはログイン時のみ投稿できます。未ログインで貯めたポイントはログイン時にアカウントへ引き継ぎます
+- ポイント交換は API（`POST /api/me/rewards/exchange`）まで実装済みですが、画面では「準備中」のポップアップを表示しています。`src/constants/rewards.ts` の `REWARD_EXCHANGE_ENABLED` を `true` にすると交換所が開きます
+- 広告機能（`campaigns` テーブル）は未実装で、`init.sql` に構想を TODO として残しています
+- 共有リンク（`/?v=<動画ID>`）で開くとその動画から再生します（`GET /api/videos/{id}`、承認済みのみ）。OGP は全ページ共通（`public/ogp.png`）で、SNS のプレビューに動画ごとのサムネイルは出ません。共有モーダルの SNS ボタンは通知を出すだけのデモです
 
 ### TypeScript について
 

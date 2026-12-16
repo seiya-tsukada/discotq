@@ -3,6 +3,7 @@ import { X, Copy, Check, Share2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { uploaderDisplayName } from '../lib/uploader';
 import { SHARE_COPY_FEEDBACK_DURATION_MS } from '../constants/timing';
+import { videoShareUrl } from '../lib/shareLink';
 
 export const ShareModal: React.FC = () => {
   const { isShareModalOpen, setIsShareModalOpen, currentVideo, showNotification } = useApp();
@@ -10,8 +11,8 @@ export const ShareModal: React.FC = () => {
 
   if (!isShareModalOpen || !currentVideo) return null;
 
-  // 個別動画へのディープリンクは未対応のため、フィードのトップを共有する
-  const shareUrl = `${window.location.origin}/`;
+  // 開くとこの動画から再生する共有リンク
+  const shareUrl = videoShareUrl(window.location.origin, currentVideo.id);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(shareUrl);

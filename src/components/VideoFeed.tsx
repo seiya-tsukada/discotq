@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { Link } from '../router';
 import { VideoCard } from './VideoCard';
 import { FeedMove, nextMove, prevMove } from '../lib/feedNavigation';
+import { videoPath } from '../lib/shareLink';
 
 const MIN_SWIPE_DISTANCE = 50;
 
@@ -48,6 +49,17 @@ export const VideoFeed: React.FC = () => {
     // goToNext/goToPrev は currentVideoIndex・videos.length・hasMoreVideos にのみ依存する
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentVideoIndex, videos.length, hasMoreVideos]);
+
+  // 表示中の動画をアドレスバーに反映する（/?v=<id>）。そのままコピーしても共有リンクになる。
+  // 履歴は積まない（戻るボタンで 1 本ずつ戻らせない）
+  const currentVideoId = currentVideo?.id;
+  useEffect(() => {
+    if (!currentVideoId || window.location.pathname !== '/') return;
+    const path = videoPath(currentVideoId);
+    if (window.location.pathname + window.location.search !== path) {
+      window.history.replaceState(window.history.state, '', path);
+    }
+  }, [currentVideoId]);
 
   const touchStartY = useRef(0);
   const handleTouchStart = (e: React.TouchEvent) => {
