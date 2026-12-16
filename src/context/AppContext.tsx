@@ -69,7 +69,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const { notification, showNotification } = useNotification();
   const modals = useModals();
-  const feed = useFeedState();
+  const feed = useFeedState({ showNotification });
   const engagement = useEngagement({ authUserId, authReady, showNotification });
   const { rewardSummary, applySummary, reloadRewards, ...rewards } = useRewards({
     authUserId,

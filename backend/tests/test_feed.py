@@ -12,7 +12,7 @@ from backend.app.main import app
 from backend.app.repositories import videos as videos_repo
 from backend.app.services.feed import FeedPage, get_feed_strategy
 from backend.app.storage.r2 import R2Storage
-from backend.tests.conftest import requires_db
+from backend.tests.conftest import requires_db, upload_video
 from backend.tests.test_engagement import _approved_video
 
 pytestmark = requires_db
@@ -60,3 +60,31 @@ def test_feed_uses_the_configured_strategy(
     # 閲覧者ごとの結果は共有キャッシュさせない
     assert res.headers["cache-control"] == "private, no-store"
     assert "cdn-cache-control" not in res.headers
+
+
+def test_single_video_returns_approved_video_like_feed_item(
+    make_client: Any, storage: R2Storage, db: Conn, outbox: ConsoleEmailSender
+) -> None:
+    vid, _ = _approved_video(make_client, storage, db, outbox)
+    client = make_client()
+    res = client.get(f"/api/videos/{vid}")
+    assert res.status_code == 200
+    feed_item = next(i for i in client.get("/api/videos/feed").json()["items"] if i["id"] == vid)
+    assert res.json() == feed_item
+    assert res.headers["cdn-cache-control"].startswith("public")
+
+
+def test_single_video_hides_unapproved_and_unpublished(
+    make_client: Any, storage: R2Storage, db: Conn, outbox: ConsoleEmailSender
+) -> None:
+    uploader = make_client(anonymous_id=str(uuid4()))
+    in_review = upload_video(uploader, storage)["video_id"]
+    assert make_client().get(f"/api/videos/{in_review}").status_code == 404
+
+    vid, admin = _approved_video(make_client, storage, db, outbox)
+    assert admin.post(f"/api/admin/videos/{vid}/unpublish", json={}).status_code == 200
+    assert make_client().get(f"/api/videos/{vid}").status_code == 404
+
+    assert make_client().get(f"/api/videos/{uuid4()}").status_code == 404
+    # feed は ID として扱われない
+    assert make_client().get("/api/videos/feed").status_code == 200
